@@ -1,0 +1,12 @@
+[project]
+name = "athena-s3-partitioning-cost-demo"
+version = "0.1.0"
+description = "A simple AWS data engineering project demonstrating how S3 partitioning reduces Athena data scanned and query cost."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "awswrangler>=3.16.1",
+    "boto3>=1.43.18",
+    "faker>=40.19.1",
+    "pandas>=3.0.3",
+]

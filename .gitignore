@@ -1,0 +1,15 @@
+# Python-generated files
+__pycache__
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.python-version
+uv.lock
+main1.py
+s3_writer.py
+data_generator.py
+
+# Virtual environments
+.venv
