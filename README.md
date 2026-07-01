@@ -262,6 +262,154 @@ This demonstrates that partitioning the data by date allowed Athena to read only
 
 ---
 
+## Athena Cost Calculation Example
+
+Amazon Athena charges based on the amount of data scanned by each query.
+
+At the time of this project, Athena SQL query pricing is:
+
+```text
+$5.00 per TB of data scanned
+```
+
+This means that reducing the amount of data scanned can directly reduce query cost.
+
+In this project, the same query pattern was tested against both the partitioned and non-partitioned datasets.
+
+### Query Used
+
+```sql
+SELECT customer_id, load_date, country
+FROM <database_name>.<table_name>
+WHERE year = 2026
+  AND month = 6
+  AND day = 15;
+```
+
+### Athena Query Results
+
+| Dataset | Data Scanned |
+|---|---:|
+| Partitioned dataset | 2.18 MB |
+| Non-partitioned dataset | 33.1 MB |
+
+### Cost Formula
+
+```text
+Query cost = (Data scanned in TB) × $5
+```
+
+Using 1 TB = 1,024 GB and 1 GB = 1,024 MB:
+
+```text
+1 TB = 1,048,576 MB
+```
+
+### Non-Partitioned Query Cost
+
+```text
+Data scanned = 33.1 MB
+
+Cost = (33.1 / 1,048,576) × 5
+Cost = $0.0001578 per query
+```
+
+### Partitioned Query Cost
+
+```text
+Data scanned = 2.18 MB
+
+Cost = (2.18 / 1,048,576) × 5
+Cost = $0.0000104 per query
+```
+
+### Cost Difference Per Query
+
+```text
+Saving per query = $0.0001578 - $0.0000104
+Saving per query = $0.0001474
+```
+
+### Percentage Reduction
+
+```text
+Reduction = ((33.1 - 2.18) / 33.1) × 100
+Reduction = 93.4%
+```
+
+The partitioned dataset reduced the amount of data scanned by approximately:
+
+```text
+93.4%
+```
+
+### Monthly Query Cost Example
+
+The cost difference looks small in this demo because the dataset is only around 170 MB. However, the same pattern becomes much more important when queries are repeated many times or when the dataset grows.
+
+Assume the same query is executed 10,000 times in a month.
+
+| Dataset | Cost Per Query | 10,000 Queries |
+|---|---:|---:|
+| Non-partitioned dataset | $0.0001578 | $1.58 |
+| Partitioned dataset | $0.0000104 | $0.10 |
+
+Estimated monthly saving:
+
+```text
+$1.58 - $0.10 = $1.48
+```
+
+### Scaled Production Example
+
+Now imagine the same access pattern on a larger production dataset.
+
+Assume:
+
+```text
+Non-partitioned query scans: 1 TB
+Partitioned query scans: 70 GB
+Athena price: $5 per TB scanned
+```
+
+Non-partitioned cost:
+
+```text
+1 TB × $5 = $5.00 per query
+```
+
+Partitioned cost:
+
+```text
+70 GB / 1,024 GB = 0.0684 TB
+
+0.0684 × $5 = $0.34 per query
+```
+
+Saving per query:
+
+```text
+$5.00 - $0.34 = $4.66
+```
+
+If this query runs 1,000 times per month:
+
+```text
+Non-partitioned monthly cost = $5.00 × 1,000 = $5,000
+Partitioned monthly cost = $0.34 × 1,000 = $340
+Estimated monthly saving = $4,660
+```
+
+### Key Takeaway
+
+This project uses a small simulated dataset, so the absolute dollar saving is small. However, the percentage reduction in data scanned is significant.
+
+The key lesson is:
+
+> Partitioning helps Athena scan only the data required by the query. As the dataset and query volume grow, this can lead to meaningful cost savings.
+
+---
+
 ## Why This Matters
 
 Athena charges based on the amount of data scanned per query. Reducing the amount of scanned data can reduce query cost, especially when working with large datasets.
